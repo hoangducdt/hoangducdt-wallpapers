@@ -1,0 +1,41 @@
+# Repository hygiene: the helper scripts pass shellcheck, no file is over GitHub's 100 MB limit,
+# and media sits in Wallpapers/<theme>/ or Live Wallpapers/<theme>/.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /*.sh
+            /README.md
+          sparse-checkout-cone-mode: false
+      - name: Shellcheck (errors)
+        run: shellcheck -S error ./*.sh
+      - name: Layout and sizes (from the index, no download)
+        run: |
+          git ls-tree -r -l HEAD | awk '$4 > 100*1024*1024 { print "too big: " $5; bad=1 } END { exit bad }'
+          git ls-tree -r --name-only HEAD | grep -vE '^(Wallpapers|Live Wallpapers)/[a-z-]+/[0-9]{6}\.[a-z0-9]+$|^[^/]+$|^\.github/' && exit 1 || true
+  markdown:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /*.md
+            /docs/
+            /.markdownlint-cli2.yaml
+          sparse-checkout-cone-mode: false
+      - uses: DavidAnson/markdownlint-cli2-action@v19
+        with:
+          globs: "**/*.md"
