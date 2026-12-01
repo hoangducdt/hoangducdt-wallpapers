@@ -7,7 +7,7 @@ Bộ hình nền cho hệ thống [hoangducdt-dot](https://github.com/hoangducdt
 
 ## Cấu trúc
 
-```
+```text
 Wallpapers/<chủ-đề>/<số>.<đuôi>        ảnh (jpg, png, webp, svg…)
 Live Wallpapers/<chủ-đề>/<số>.mp4      hình nền động
 ```
